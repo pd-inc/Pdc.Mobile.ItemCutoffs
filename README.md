@@ -261,6 +261,7 @@ A payload with any other `messageType` is logged as `##_ITEMCUTOFF_TRIGGER_IGNOR
 
 ## Logging
 
-Serilog writes compact JSON to CloudWatch and to Elasticsearch in the shared `pdc-mobile` data stream, with `pdc.app = "mobile-item-cutoffs"`.
+Serilog writes compact JSON to CloudWatch and to Elasticsearch in its own `pdc-mobile-item-cutoffs` data stream, with `pdc.app = "mobile-item-cutoffs"`.
+The stream takes its mapping, ingest pipeline, and 15-day lifecycle from the shared `pdc-mobile` index template, whose owner is `Pdc.Mobile.Notifications`.
+`elasticsearchIndexFormat` must be the bare stream name: a date in it creates a stream a day, and a stream that small never reaches the 1 GB rollover, so it is never deleted (the daily streams this caused were merged into one on 2026-12-12).
 Every applied cutoff logs one Information line carrying the deadline id, name, product rows closed, and item codes; that line answers "what closed, and exactly when".
-See `Pdc.Mobile.ItemCutoffs.Aws.Lambda/infrastructure/elastic/`.

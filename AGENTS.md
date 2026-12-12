@@ -62,7 +62,7 @@ The SMTP keys are **required**: both emails are how the registration desk learns
 
 ## Logging
 
-Serilog console (CloudWatch) + Elasticsearch via `FluentBitWrapperFormatter` into the shared `pdc-mobile` data stream (`BatchAction = Create`); `pdc.app = "mobile-item-cutoffs"`.
+Serilog console (CloudWatch) + Elasticsearch via `FluentBitWrapperFormatter` into its own `pdc-mobile-item-cutoffs` data stream, under the shared `pdc-mobile` index template (`BatchAction = Create`); `pdc.app = "mobile-item-cutoffs"`. `elasticsearchIndexFormat` must carry no date: until 2026-12-12 it was `pdc-mobile-item-cutoffs-{0:yyyy.MM.dd}`, a new stream every day that never reached the policy's 1 GB rollover and so was never deleted; the daily streams were reindexed into the single stream and removed.
 `LogProperties` `##_ITEMCUTOFF_*` feature keys; `Function.cs` pushes `RunId` (the Lambda request id) and `MessageType` via `LogContext`, and the executor opens a scope with `GroupId` / `EventId` / `EventUuid` around each deadline.
 
 **A tick with nothing due logs at Debug**, not Information: it happens 1,440 times a day and would otherwise bury the ticks that did something.

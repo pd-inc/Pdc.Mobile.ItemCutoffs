@@ -6,7 +6,6 @@ using Pdc.EventPro.Domain.Enumerations;
 using Pdc.EventPro.Repositories;
 using Pdc.Mobile.ItemCutoffs.Models;
 using Pdc.Mobile.ItemCutoffs.Services;
-using Pdc.EventPro.Domain.Entities;
 using Pdc.Mobile.ItemCutoffs.Services.Abstract;
 using Pdc.Mobile.ItemCutoffs.Services.Email.Abstract;
 
@@ -51,7 +50,9 @@ public class ItemCutoffExecutorServiceTests
 
         // No settings row by default: an unconfigured event still gets the
         // completed email, because the point of sale instruction matters more.
-        repository.Setup(x => x.FindSettings(It.IsAny<int>())).Returns((EventItemCutoffSettings?)null);
+        // The repository answers null for a missing row though its signature
+        // says it never does, hence the null-forgiving operator.
+        repository.Setup(x => x.FindSettings(It.IsAny<int>())).Returns((EventItemCutoffSettings)null!);
         repository.Setup(x => x.FindSettingsDue(It.IsAny<DateTime>())).Returns(new List<EventItemCutoffSettings>());
 
         var clock = new Mock<IUtcClock>();
